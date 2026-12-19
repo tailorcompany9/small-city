@@ -132,7 +132,7 @@ crossStreet.rotation.x = -Math.PI / 2; crossStreet.position.set(0, 0.03, -12); c
 world.add(crossStreet);
 
 const colliders = [];
-function addCollider(x, z, w, d) { colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }); }
+function addCollider(x, z, w, d, h) { colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, h: h || 6 }); }
 
 /* ============================================================ helpers */
 const windowPanes = [];
@@ -254,7 +254,7 @@ function makeBuilding(key) {
   }
 
   world.add(g);
-  addCollider(spot.x, spot.z, w + .6, d + .6);
+  addCollider(spot.x, spot.z, w + .6, d + .6, h + 3.6);
   buildingMeshes[key] = { group: g, door: new THREE.Vector3(spot.x + Math.sin(spot.rot) * (d / 2 + 2.2), 0, spot.z + Math.cos(spot.rot) * (d / 2 + 2.2)), name };
   return g;
 }
@@ -272,7 +272,7 @@ HOUSE_SPOTS.forEach((s, i) => {
   for (const sx of [-1, 1]) { const win = makeWindow(.95, 1.1); win.position.set(sx * (w * .27), h * .6, d / 2 + .06); g.add(win); }
   const chim = box(.8, 1.8, .8, plaster(0xa08a72), w * .3, h + 1.2, -d * .25); g.add(chim);
   world.add(g);
-  addCollider(s.x, s.z, w + .4, d + .4);
+  addCollider(s.x, s.z, w + .4, d + .4, h + 3);
 });
 
 /* ============================================================ trees, lamps, wall, fountain */
@@ -331,12 +331,12 @@ const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.1, .4, 16), new TH
 bowl.position.y = 2.8; fountain.add(bowl);
 fountain.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 world.add(fountain);
-addCollider(0, 0, 8, 8);
+addCollider(0, 0, 8, 8, 3.4);
 
 // wall with south gate
 const wallMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: .95, color: 0xbfb7a6 });
 function wallSeg(x, z, w, d) {
-  const m = box(w, 5, d, wallMat, x, 2.5, z); world.add(m); addCollider(x, z, w, d);
+  const m = box(w, 5, d, wallMat, x, 2.5, z); world.add(m); addCollider(x, z, w, d, 5.5);
   const cap = box(w + .4, .5, d + .4, new THREE.MeshStandardMaterial({ color: 0x9d9483, roughness: 1 }), x, 5.2, z); world.add(cap);
 }
 wallSeg(0, -74, 152, 2); wallSeg(-74, 0, 2, 152); wallSeg(74, 0, 2, 152);
@@ -344,7 +344,7 @@ wallSeg(-46, 74, 60, 2); wallSeg(46, 74, 60, 2);
 for (const sx of [-1, 1]) {
   const t = box(7, 9, 7, wallMat, sx * 18, 4.5, 74); world.add(t);
   const cap = new THREE.Mesh(new THREE.ConeGeometry(5.2, 3, 4), roofMat(0x8c3f30)); cap.position.set(sx * 18, 10.5, 74); cap.rotation.y = Math.PI / 4; cap.castShadow = true; world.add(cap);
-  addCollider(sx * 18, 74, 7, 7);
+  addCollider(sx * 18, 74, 7, 7, 12);
 }
 
 /* ============================================================ characters */
@@ -429,7 +429,7 @@ const truck = new THREE.Group();
 
 /* ============================================================ player */
 const player = makePerson({ skin: 0xd8ab86, cloth: 0x2f5f8f, dark: 0x24303c });
-player.position.set(3, 0, 3);
+player.position.set(0, 0, -12);
 world.add(player);
 const playerState = { vy: 0, yaw: Math.PI, walk: 0, moving: false };
 
@@ -540,8 +540,9 @@ document.getElementById('touchE').addEventListener('click', interact);
 if (matchMedia('(pointer:coarse)').matches) { document.getElementById('touchpad').classList.remove('hidden'); }
 
 /* ============================================================ collision */
-function blocked(x, z, r = .55) {
+function blocked(x, z, r = .55, y = 0) {
   for (const c of colliders) {
+    if (y !== null && y > c.h) continue;
     if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) return true;
   }
   return false;
@@ -562,7 +563,8 @@ function updateCamera(dt) {
   let dist = camDist;
   for (let i = 1; i <= 8; i++) {           // keep the camera out of walls
     const t = (i / 8) * camDist;
-    if (blocked(target.x + dirX * t, target.z + dirZ * t, .45)) { dist = Math.max(2.6, t - .7); break; }
+    const cy = target.y + Math.sin(camPitch) * t + 1.2;
+    if (blocked(target.x + dirX * t, target.z + dirZ * t, .45, cy)) { dist = Math.max(2.6, t - .7); break; }
   }
   const off = new THREE.Vector3(
     dirX * Math.cos(camPitch) * dist,
@@ -757,7 +759,7 @@ async function refresh(first) {
     $('login').classList.add('hidden'); $('hud').classList.remove('hidden');
     renderHud(data);
     if (openPanelKey) renderPanel(openPanelKey);
-    if (first) { player.position.set(data.player.x || 3, 0, data.player.z || 3); }
+    if (first) { const sx = data.player.x, sz = data.player.z; player.position.set(blocked(sx, sz) ? 0 : sx, 0, blocked(sx, sz) ? -12 : sz); }
   } catch (e) { /* offline */ }
 }
 setInterval(() => { if (TOKEN) refresh(false); }, 4000);
