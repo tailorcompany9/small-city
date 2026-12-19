@@ -189,6 +189,45 @@ function villagerDemand(dtHours) {
   }
 }
 
+// the village keeps its own supply chain running while nobody plays:
+// shops restock from producers, mills and bakeries buy their inputs, and a caravan
+// brings the imported inputs (fertiliser, feed) that the city cannot make itself.
+const CHAIN = [
+  ['shop', 'bread', 'bakery', 12], ['shop', 'vegetables', 'farm_veg', 8], ['shop', 'fruit', 'farm_fruit', 6],
+  ['shop', 'milk', 'livestock', 6], ['shop', 'eggs', 'livestock', 8], ['shop', 'meat', 'butcher', 4],
+  ['bakery', 'flour', 'mill', 10], ['mill', 'wheat', 'farm_wheat', 10], ['butcher', 'cattle', 'livestock', 2]
+];
+function villageTrade(dtHours) {
+  const scale = Math.min(3, Math.max(0.4, dtHours * 8));
+  for (const [buyerKey, good, sellerKey, target] of CHAIN) {
+    const b = S.buildings[buyerKey], sel = S.buildings[sellerKey];
+    const have = b.stock[good] || 0;
+    if (have >= target) continue;
+    const qty = Math.floor(Math.min(target - have, 8 * scale, sel.stock[good] || 0));
+    if (qty < 1) continue;
+    const total = bid(good) * qty;
+    const sellerOwner = sel.ownerId ? S.players.get(sel.ownerId) : null;
+    if (sellerOwner) {
+      if (S.purse < total) continue;
+      S.purse -= total;
+      sellerOwner.coins = +(sellerOwner.coins + total).toFixed(2);
+    }
+    addStock(sellerKey, good, -qty);
+    addStock(buyerKey, good, qty);
+    S.market[good].demand += qty * 0.25;
+  }
+  // village caravan for imported farm inputs
+  if (Math.random() < dtHours * 4) {
+    for (const [g, keys] of [['fertilizer', ['farm_wheat', 'farm_veg', 'farm_fruit']], ['feed', ['livestock']]]) {
+      const cost = price(g) * IMPORT_MARKUP * 3;
+      if (S.purse > cost * 3) {
+        S.purse -= cost;
+        for (const k of keys) addStock(k, g, 3);
+      }
+    }
+  }
+}
+
 function repricing(dtHours) {
   for (const g of Object.keys(GOODS)) {
     const m = S.market[g];
@@ -211,6 +250,7 @@ async function tick() {
   const dtHours = capped * CLOCK_MIN_PER_SEC / 3600;
   for (const k of Object.keys(BUILDINGS)) produce(k, capped);
   villagerDemand(dtHours);
+  villageTrade(dtHours);
   repricing(dtHours);
   // village income (the outside world pays wages) - bounded faucet
   S.purse = Math.min(S.purse + 0.9 * (capped / 60), 1600);

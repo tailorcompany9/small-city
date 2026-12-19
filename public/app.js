@@ -581,8 +581,8 @@ function updatePlayer(dt) {
   if (len > 0) {
     ix /= len; iz /= len;
     const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
-    const dx = (ix * cos - iz * sin) * speed * dt;
-    const dz = (-ix * sin - iz * cos) * speed * dt;
+    const dx = (ix * cos + iz * sin) * speed * dt;
+    const dz = (-ix * sin + iz * cos) * speed * dt;
     if (inside) {
       const s = interiors[inside];
       player.position.x = Math.max(-s.W / 2 + 1, Math.min(s.W / 2 - 1, player.position.x + dx));
@@ -590,7 +590,7 @@ function updatePlayer(dt) {
     } else {
       moveWithCollision(player.position, dx, dz);
     }
-    player.rotation.y = Math.atan2(ix * cos - iz * sin, -ix * sin - iz * cos) + Math.PI;
+    player.rotation.y = Math.atan2(dx, dz);
     playerState.walk += dt * speed * 2.2;
   } else {
     playerState.walk += dt * 1.2;
