@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>مدينة صغيرة</title>
+<link rel="stylesheet" href="/style.css" />
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+
+  <div id="login" class="overlay">
+    <div class="card login-card">
+      <div class="brand">مدينة صغيرة</div>
+      <p class="sub">اقتصاد حقيقي: مزارع، طاحونة، مخبز، دكان. كل قرش على السيرفر.</p>
+      <label for="nameInput">اسمك</label>
+      <input id="nameInput" autocomplete="off" maxlength="20" placeholder="اكتب اسمك" />
+      <button id="loginBtn" class="primary">ادخل المدينة</button>
+      <div id="loginErr" class="err"></div>
+    </div>
+  </div>
+
+  <header id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="pill coins"><span class="ic">◎</span><b id="coins">0</b><span class="unit">د.ك</span></div>
+      <div class="pill clock"><span id="dayLabel">يوم ١</span><span class="dot">·</span><span id="timeLabel">07:00</span><span id="phaseLabel" class="phase">صباح</span></div>
+    </div>
+    <div class="hud-right" id="ticker"></div>
+  </header>
+
+  <div id="prompt" class="prompt hidden"><kbd>E</kbd><span id="promptText"></span></div>
+  <div id="toast" class="toast"></div>
+
+  <div id="panel" class="overlay hidden">
+    <div class="card panel-card">
+      <div class="panel-head">
+        <div>
+          <h2 id="pTitle">—</h2>
+          <div id="pSub" class="sub2">—</div>
+        </div>
+        <button id="pClose" class="ghost">✕</button>
+      </div>
+      <div id="pBody"></div>
+    </div>
+  </div>
+
+  <div id="touchpad" class="hidden">
+    <div class="pad">
+      <button data-k="w">▲</button>
+      <div class="row"><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+    </div>
+    <button id="touchE" class="act">تفاعل</button>
+  </div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
