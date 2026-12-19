@@ -281,7 +281,7 @@ async function flush() {
 /* ---------------------------------------------------------------- http */
 const app = express();
 app.use(express.json({ limit: '64kb' }));
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: 0, etag: false, lastModified: false, setHeaders: (res) => res.setHeader('Cache-Control', 'no-store') }));
 
 const TOKENS = new Map(); // token -> player id
 function auth(req, res, next) {
