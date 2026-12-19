@@ -559,8 +559,8 @@ const clock = new THREE.Clock();
 let lastState = 0;
 function updateCamera(dt) {
   if (inside) {                     // fixed room view for interiors
-    camera.position.lerp(new THREE.Vector3(0, 5.4, 8.4), 1 - Math.pow(0.002, dt));
-    camera.lookAt(0, 1.1, .6);
+    camera.position.lerp(new THREE.Vector3(0, 4.6, 5.6), 1 - Math.pow(0.002, dt));
+    camera.lookAt(0, 1.0, -1.2);
     return;
   }
   const target = new THREE.Vector3(player.position.x, player.position.y + 1.6, player.position.z);
