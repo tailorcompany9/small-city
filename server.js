@@ -175,11 +175,10 @@ function villagerDemand(dtHours) {
     if (Math.random() > rate * dtHours * 0.9) continue;
     const qty = 1 + Math.floor(Math.random() * 3);
     const p = ask(g);
-    if ((shop.stock[g] || 0) >= qty && S.purse >= p * qty) {
+    if ((shop.stock[g] || 0) >= qty) {
       addStock('shop', g, -qty);
-      S.purse -= p * qty;
       const owner = shop.ownerId ? S.players.get(shop.ownerId) : null;
-      if (owner) owner.coins = +(owner.coins + p * qty).toFixed(2);
+      if (owner) { S.purse -= p * qty; owner.coins = +(owner.coins + p * qty).toFixed(2); }
       pool.query('INSERT INTO orders(building,good,qty,price,status,filled_at) VALUES($1,$2,$3,$4,$5,now())',
         ['shop', g, qty, p, 'filled']).catch(() => {});
     } else {
@@ -253,7 +252,7 @@ async function tick() {
   villageTrade(dtHours);
   repricing(dtHours);
   // village income (the outside world pays wages) - bounded faucet
-  S.purse = Math.min(S.purse + 0.9 * (capped / 60), 1600);
+  S.purse = Math.min(S.purse + 7 * (capped / 60), 2200);
   // shipments
   const arrived = await pool.query("UPDATE shipments SET status='delivered' WHERE status='transit' AND arrives_at <= now() RETURNING *");
   for (const r of arrived.rows) {
