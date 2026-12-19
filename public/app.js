@@ -429,7 +429,7 @@ const truck = new THREE.Group();
 
 /* ============================================================ player */
 const player = makePerson({ skin: 0xd8ab86, cloth: 0x2f5f8f, dark: 0x24303c });
-player.position.set(0, 0, 20);
+player.position.set(3, 0, 3);
 world.add(player);
 const playerState = { vy: 0, yaw: Math.PI, walk: 0, moving: false };
 
@@ -558,11 +558,16 @@ const clock = new THREE.Clock();
 let lastState = 0;
 function updateCamera(dt) {
   const target = new THREE.Vector3(player.position.x, player.position.y + 1.6, player.position.z);
-  const dist = camDist;
+  const dirX = Math.sin(camYaw), dirZ = Math.cos(camYaw);
+  let dist = camDist;
+  for (let i = 1; i <= 8; i++) {           // keep the camera out of walls
+    const t = (i / 8) * camDist;
+    if (blocked(target.x + dirX * t, target.z + dirZ * t, .45)) { dist = Math.max(2.6, t - .7); break; }
+  }
   const off = new THREE.Vector3(
-    Math.sin(camYaw) * Math.cos(camPitch) * dist,
+    dirX * Math.cos(camPitch) * dist,
     Math.sin(camPitch) * dist + 1.2,
-    Math.cos(camYaw) * Math.cos(camPitch) * dist
+    dirZ * Math.cos(camPitch) * dist
   );
   const desired = target.clone().add(off);
   camera.position.lerp(desired, 1 - Math.pow(0.001, dt));
@@ -752,7 +757,7 @@ async function refresh(first) {
     $('login').classList.add('hidden'); $('hud').classList.remove('hidden');
     renderHud(data);
     if (openPanelKey) renderPanel(openPanelKey);
-    if (first) { player.position.set(data.player.x || 0, 0, data.player.z || 20); }
+    if (first) { player.position.set(data.player.x || 3, 0, data.player.z || 3); }
   } catch (e) { /* offline */ }
 }
 setInterval(() => { if (TOKEN) refresh(false); }, 4000);
