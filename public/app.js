@@ -429,7 +429,7 @@ const truck = new THREE.Group();
 
 /* ============================================================ player */
 const player = makePerson({ skin: 0xd8ab86, cloth: 0x2f5f8f, dark: 0x24303c });
-player.position.set(0, 0, -12);
+player.position.set(0, 0, 2);
 world.add(player);
 const playerState = { vy: 0, yaw: Math.PI, walk: 0, moving: false };
 
@@ -518,7 +518,7 @@ addEventListener('keydown', e => {
   if (k === 'escape') closePanel();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-let dragging = false, lastX = 0, lastY = 0, camYaw = 0, camPitch = .40;
+let dragging = false, lastX = 0, lastY = 0, camYaw = Math.PI / 2, camPitch = .40;
 canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointerup', e => { dragging = false; });
 canvas.addEventListener('pointermove', e => {
@@ -759,7 +759,7 @@ async function refresh(first) {
     $('login').classList.add('hidden'); $('hud').classList.remove('hidden');
     renderHud(data);
     if (openPanelKey) renderPanel(openPanelKey);
-    if (first) { const sx = data.player.x, sz = data.player.z; player.position.set(blocked(sx, sz) ? 0 : sx, 0, blocked(sx, sz) ? -12 : sz); }
+    if (first) { const sx = data.player.x, sz = data.player.z; const bad = blocked(sx, sz, 1.3); player.position.set(bad ? 0 : sx, 0, bad ? 2 : sz); }
   } catch (e) { /* offline */ }
 }
 setInterval(() => { if (TOKEN) refresh(false); }, 4000);
