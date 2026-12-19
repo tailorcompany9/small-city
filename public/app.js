@@ -607,7 +607,7 @@ function updatePlayer(dt) {
   player.position.y = Math.abs(Math.sin(playerState.walk)) * (playerState.moving ? .045 : 0);
 }
 
-window.__dbg = { renderer, camera, world, player, sky, sun, hemi, get inside(){return inside;} };
+window.__dbg = { renderer, camera, world, player, sky, sun, hemi, colliders, get inside(){return inside;} };
 function animate() {
   const dt = Math.min(clock.getDelta(), .1);
   updatePlayer(dt);
@@ -759,7 +759,7 @@ async function refresh(first) {
     $('login').classList.add('hidden'); $('hud').classList.remove('hidden');
     renderHud(data);
     if (openPanelKey) renderPanel(openPanelKey);
-    if (first) { const sx = data.player.x, sz = data.player.z; const bad = blocked(sx, sz, 1.3); player.position.set(bad ? 0 : sx, 0, bad ? 2 : sz); }
+    if (first) { player.position.set(0, 0, 2); }
   } catch (e) { /* offline */ }
 }
 setInterval(() => { if (TOKEN) refresh(false); }, 4000);
