@@ -37,7 +37,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.18;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 900);
@@ -89,7 +89,7 @@ const roofTex = canvasTex(128, 128, (g, w, h) => {
 
 /* ============================================================ world scene */
 const world = new THREE.Scene();
-world.fog = new THREE.Fog(0xbfd4e6, 90, 240);
+world.fog = new THREE.Fog(0xbfd4e6, 130, 330);
 
 const skyMat = new THREE.ShaderMaterial({
   uniforms: { top: { value: new THREE.Color(0x4a7fc1) }, bottom: { value: new THREE.Color(0xdfe9f2) }, offset: { value: 30 }, exponent: { value: 0.75 } },
@@ -117,14 +117,17 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshS
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
 world.add(ground);
 
-const plaza = new THREE.Mesh(new THREE.CircleGeometry(19, 48), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: .95 }));
+const plazaTex = stoneTex.clone(); plazaTex.needsUpdate = true; plazaTex.repeat.set(6, 6);
+const plaza = new THREE.Mesh(new THREE.CircleGeometry(19, 48), new THREE.MeshStandardMaterial({ map: plazaTex, roughness: .95 }));
 plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.02; plaza.receiveShadow = true;
 world.add(plaza);
 
-const street = new THREE.Mesh(new THREE.PlaneGeometry(150, 11), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: .95, color: 0xb9b2a4 }));
+const streetTex = stoneTex.clone(); streetTex.needsUpdate = true; streetTex.repeat.set(30, 2.2);
+const street = new THREE.Mesh(new THREE.PlaneGeometry(150, 11), new THREE.MeshStandardMaterial({ map: streetTex, roughness: .95, color: 0xb9b2a4 }));
 street.rotation.x = -Math.PI / 2; street.position.set(0, 0.03, 0); street.receiveShadow = true;
 world.add(street);
-const crossStreet = new THREE.Mesh(new THREE.PlaneGeometry(9, 96), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: .95, color: 0xb0a99b }));
+const crossTex = stoneTex.clone(); crossTex.needsUpdate = true; crossTex.repeat.set(2, 18);
+const crossStreet = new THREE.Mesh(new THREE.PlaneGeometry(9, 96), new THREE.MeshStandardMaterial({ map: crossTex, roughness: .95, color: 0xb0a99b }));
 crossStreet.rotation.x = -Math.PI / 2; crossStreet.position.set(0, 0.03, -12); crossStreet.receiveShadow = true;
 world.add(crossStreet);
 
@@ -165,7 +168,7 @@ function makeWindow(w = 1.1, h = 1.3) {
   const g = new THREE.Group();
   const frame = box(w + .16, h + .16, .12, new THREE.MeshStandardMaterial({ color: 0x3a2c20, roughness: .8 }));
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-    new THREE.MeshStandardMaterial({ color: 0x25303a, emissive: 0xffc46b, emissiveIntensity: 0, roughness: .35, metalness: .2 }));
+    new THREE.MeshStandardMaterial({ color: 0x9dc0d6, emissive: 0xffc46b, emissiveIntensity: 0, roughness: .18, metalness: .45 }));
   pane.position.z = 0.07;
   g.add(frame, pane); windowPanes.push(pane);
   return g;
@@ -307,8 +310,12 @@ for (const z of [-4.6, 4.6]) {
   for (let x = -52; x <= 52; x += 17) {
     const g = new THREE.Group(); g.position.set(x, 0, z);
     g.add(new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 4.4, 8), new THREE.MeshStandardMaterial({ color: 0x2e2e33, metalness: .6, roughness: .5 })));
-    const arm = new THREE.Mesh(new THREE.SphereGeometry(.26, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffcf7a, emissiveIntensity: 0 }));
-    arm.position.y = 2.3; g.add(arm); lampBulbs.push(arm.material);
+    const arm = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffcf7a, emissiveIntensity: 0 }));
+    arm.position.y = 4.5; g.add(arm); lampBulbs.push(arm.material);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(.42, .38, 8), new THREE.MeshStandardMaterial({ color: 0x2e2e33, metalness: .6, roughness: .5 }));
+    cap.position.y = 4.82; g.add(cap);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.3, .38, .5, 8), new THREE.MeshStandardMaterial({ color: 0x2e2e33, metalness: .6, roughness: .5 }));
+    base.position.y = .25; g.add(base);
     world.add(g);
   }
 }
@@ -422,7 +429,7 @@ const truck = new THREE.Group();
 
 /* ============================================================ player */
 const player = makePerson({ skin: 0xd8ab86, cloth: 0x2f5f8f, dark: 0x24303c });
-player.position.set(0, 0, 8);
+player.position.set(0, 0, 20);
 world.add(player);
 const playerState = { vy: 0, yaw: Math.PI, walk: 0, moving: false };
 
@@ -511,7 +518,7 @@ addEventListener('keydown', e => {
   if (k === 'escape') closePanel();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-let dragging = false, lastX = 0, lastY = 0, camYaw = Math.PI, camPitch = .34;
+let dragging = false, lastX = 0, lastY = 0, camYaw = 0, camPitch = .40;
 canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointerup', e => { dragging = false; });
 canvas.addEventListener('pointermove', e => {
@@ -521,7 +528,7 @@ canvas.addEventListener('pointermove', e => {
   lastX = e.clientX; lastY = e.clientY;
 });
 canvas.addEventListener('wheel', e => { camDist = Math.max(3.5, Math.min(14, camDist + e.deltaY * .01)); }, { passive: true });
-let camDist = 8.5;
+let camDist = 10.5;
 
 document.querySelectorAll('#touchpad button[data-k]').forEach(b => {
   const k = b.dataset.k;
@@ -595,7 +602,6 @@ function updatePlayer(dt) {
 
 window.__dbg = { renderer, camera, world, player, sky, sun, hemi, get inside(){return inside;} };
 function animate() {
-  requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), .1);
   updatePlayer(dt);
   updateCamera(dt);
@@ -614,9 +620,9 @@ function clockMinutes() {
   return (base + elapsed) % 1440;
 }
 const skyTop = new THREE.Color(), skyBot = new THREE.Color(), fogC = new THREE.Color();
-const DAY = { top: new THREE.Color(0x3f74b8), bot: new THREE.Color(0xd6e6f4), sun: 2.4, hemi: .95, fog: 0xc9dcee };
-const DUSK = { top: new THREE.Color(0x2b3a6b), bot: new THREE.Color(0xf0a06a), sun: 1.1, hemi: .5, fog: 0xe0a98a };
-const NIGHT = { top: new THREE.Color(0x070b18), bot: new THREE.Color(0x18243c), sun: .06, hemi: .22, fog: 0x101a2b };
+const DAY = { top: new THREE.Color(0x4a86cf), bot: new THREE.Color(0xdcebf7), sun: 3.4, hemi: 1.25, fog: new THREE.Color(0xc9dcee) };
+const DUSK = { top: new THREE.Color(0x2b3a6b), bot: new THREE.Color(0xf0a06a), sun: 1.1, hemi: .5, fog: new THREE.Color(0xe0a98a) };
+const NIGHT = { top: new THREE.Color(0x070b18), bot: new THREE.Color(0x18243c), sun: .06, hemi: .22, fog: new THREE.Color(0x101a2b) };
 function mixPal(a, b, t) {
   return { top: a.top.clone().lerp(b.top, t), bot: a.bot.clone().lerp(b.bot, t), sun: a.sun + (b.sun - a.sun) * t, hemi: a.hemi + (b.hemi - a.hemi) * t, fog: a.fog.clone().lerp(b.fog, t) };
 }
@@ -746,7 +752,7 @@ async function refresh(first) {
     $('login').classList.add('hidden'); $('hud').classList.remove('hidden');
     renderHud(data);
     if (openPanelKey) renderPanel(openPanelKey);
-    if (first) { player.position.set(data.player.x || 0, 0, data.player.z || 8); }
+    if (first) { player.position.set(data.player.x || 0, 0, data.player.z || 20); }
   } catch (e) { /* offline */ }
 }
 setInterval(() => { if (TOKEN) refresh(false); }, 4000);
@@ -887,7 +893,7 @@ addEventListener('resize', () => {
 function boot() {
   if (TOKEN) refresh(true);
   else { $('login').classList.remove('hidden'); }
-  animate();
+  renderer.setAnimationLoop(animate);
 }
 boot();
 setInterval(() => {

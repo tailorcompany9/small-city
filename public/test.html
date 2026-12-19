@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0"><canvas id=c></canvas>
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas = document.getElementById('c');
+const r = new THREE.WebGLRenderer({canvas, antialias:true});
+r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x224466);
+const cam = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, .1, 100);
+cam.position.set(0,2,6); cam.lookAt(0,0,0);
+const m = new THREE.Mesh(new THREE.BoxGeometry(2,2,2), new THREE.MeshStandardMaterial({color:0xff8844}));
+m.castShadow = true; s.add(m);
+const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(4,6,3); d.castShadow = true; s.add(d);
+s.add(new THREE.HemisphereLight(0xffffff, 0x333333, .8));
+let f=0; (function loop(){ requestAnimationFrame(loop); m.rotation.y += .01; r.render(s,cam); window.__f = ++f; })();
+window.__t = { r, s, cam };
+</script></body></html>

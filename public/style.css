@@ -4,9 +4,9 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic",Tahoma,sans-serif;color:#fff}
-#app{position:fixed;inset:0}
-canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
-#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.45) 100%)}
+#app{position:fixed;inset:0;z-index:1;pointer-events:none}
+canvas#scene{position:fixed;inset:0;display:block;z-index:0}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.45) 100%)}
 .hidden{display:none!important}
 
 #hud{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;gap:10px;padding:14px 16px;pointer-events:none}
@@ -34,7 +34,7 @@ kbd{background:#fff;color:#111;border-radius:7px;padding:2px 9px;font-weight:800
 .toast.show{opacity:1;transform:translateX(-50%) translateY(4px)}
 .toast.bad{border-color:rgba(255,120,100,.5)}
 
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,9,13,.55);backdrop-filter:blur(3px);z-index:20}
+.overlay{position:fixed;pointer-events:auto;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,9,13,.55);backdrop-filter:blur(3px);z-index:20}
 .card{background:linear-gradient(180deg,rgba(24,29,36,.97),rgba(16,20,26,.98));border:1px solid var(--stroke);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .login-card{width:min(420px,92vw);padding:30px 28px;text-align:center}
 .brand{font-size:30px;font-weight:800;letter-spacing:.5px;background:linear-gradient(180deg,#f4e2a1,#c9a227);-webkit-background-clip:text;background-clip:text;color:transparent}
