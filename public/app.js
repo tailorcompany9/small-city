@@ -429,7 +429,7 @@ const truck = new THREE.Group();
 
 /* ============================================================ player */
 const player = makePerson({ skin: 0xd8ab86, cloth: 0x2f5f8f, dark: 0x24303c });
-player.position.set(0, 0, 2);
+player.position.set(12, 0, 2);
 world.add(player);
 const playerState = { vy: 0, yaw: Math.PI, walk: 0, moving: false };
 
@@ -759,7 +759,7 @@ async function refresh(first) {
     $('login').classList.add('hidden'); $('hud').classList.remove('hidden');
     renderHud(data);
     if (openPanelKey) renderPanel(openPanelKey);
-    if (first) { player.position.set(0, 0, 2); }
+    if (first) { player.position.set(12, 0, 2); }
   } catch (e) { /* offline */ }
 }
 setInterval(() => { if (TOKEN) refresh(false); }, 4000);
