@@ -178,7 +178,7 @@ function villagerDemand(dtHours) {
     if ((shop.stock[g] || 0) >= qty) {
       addStock('shop', g, -qty);
       const owner = shop.ownerId ? S.players.get(shop.ownerId) : null;
-      if (owner) { S.purse -= p * qty; owner.coins = +(owner.coins + p * qty).toFixed(2); }
+      if (owner) owner.coins = +(owner.coins + p * qty).toFixed(2); // villagers bring outside money in
       pool.query('INSERT INTO orders(building,good,qty,price,status,filled_at) VALUES($1,$2,$3,$4,$5,now())',
         ['shop', g, qty, p, 'filled']).catch(() => {});
     } else {
