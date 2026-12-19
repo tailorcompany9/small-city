@@ -32,10 +32,10 @@ for (const side of [-1, 1]) {
 /* ============================================================ renderer */
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -104,9 +104,9 @@ const hemi = new THREE.HemisphereLight(0xdfeaff, 0x4a5a34, 0.9);
 world.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d0, 2.1);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 const sc = sun.shadow.camera;
-sc.left = -80; sc.right = 80; sc.top = 80; sc.bottom = -80; sc.near = 1; sc.far = 260;
+sc.left = -62; sc.right = 62; sc.top = 62; sc.bottom = -62; sc.near = 1; sc.far = 240;
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 world.add(sun, sun.target);
 const moon = new THREE.DirectionalLight(0x9fb6ff, 0.0);
@@ -593,6 +593,7 @@ function updatePlayer(dt) {
   player.position.y = Math.abs(Math.sin(playerState.walk)) * (playerState.moving ? .045 : 0);
 }
 
+window.__dbg = { renderer, camera, world, player, sky, sun, hemi, get inside(){return inside;} };
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), .1);
@@ -601,6 +602,7 @@ function animate() {
   updateWorldLight();
   updateNpcsAndTruck(dt);
   renderer.render(activeScene, camera);
+  window.__frames = (window.__frames||0)+1;
 }
 
 /* ============================================================ daylight */
