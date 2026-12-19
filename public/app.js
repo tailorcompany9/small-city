@@ -716,14 +716,14 @@ function interact() {
 }
 let camDistSaved = 10.5;
 function enterInterior(key) {
-  inside = key; activeScene = interiors[key].scene;
+  inside = key; activeScene = interiors[key].scene; interiors[key].scene.add(player);
   player.position.set(0, 0, interiors[key].D / 2 - 1.6);
   camDistSaved = camDist; camDist = 4.4;
   camYaw = Math.PI; camPitch = .28;
 }
 function exitInterior() {
   const key = inside;
-  inside = null; activeScene = world;
+  inside = null; activeScene = world; world.add(player);
   camDist = camDistSaved; camPitch = .40;
   const m = buildingMeshes[key];
   player.position.set(m.door.x, 0, m.door.z + 1.6);
