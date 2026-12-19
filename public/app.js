@@ -558,6 +558,11 @@ function moveWithCollision(pos, dx, dz) {
 const clock = new THREE.Clock();
 let lastState = 0;
 function updateCamera(dt) {
+  if (inside) {                     // fixed room view for interiors
+    camera.position.lerp(new THREE.Vector3(0, 5.4, 8.4), 1 - Math.pow(0.002, dt));
+    camera.lookAt(0, 1.1, .6);
+    return;
+  }
   const target = new THREE.Vector3(player.position.x, player.position.y + 1.6, player.position.z);
   const dirX = Math.sin(camYaw), dirZ = Math.cos(camYaw);
   let dist = camDist;
@@ -718,7 +723,7 @@ let camDistSaved = 10.5;
 function enterInterior(key) {
   inside = key; activeScene = interiors[key].scene; interiors[key].scene.add(player);
   player.position.set(0, 0, interiors[key].D / 2 - 1.6);
-  camDistSaved = camDist; camDist = 4.4;
+  camDistSaved = camDist;
   camYaw = Math.PI; camPitch = .28;
 }
 function exitInterior() {
