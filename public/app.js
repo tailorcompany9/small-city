@@ -449,8 +449,8 @@ function makeInterior(key) {
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0x6b5a44, roughness: 1 }));
   ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
   // lights
-  scene.add(new THREE.HemisphereLight(0xffe9c9, 0x3a2f24, .75));
-  const lamp = new THREE.PointLight(0xffd39a, 28, 22, 2); lamp.position.set(0, 3.6, 0); lamp.castShadow = true;
+  scene.add(new THREE.HemisphereLight(0xffe9c9, 0x4a3f30, 1.15));
+  const lamp = new THREE.PointLight(0xffd39a, 55, 26, 2); lamp.position.set(0, 3.6, 0); lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024); scene.add(lamp);
   const exitDoor = box(1.8, 2.8, .18, new THREE.MeshStandardMaterial({ color: 0x2a5a3a, emissive: 0x1c3f28, emissiveIntensity: .6 }), 0, 1.4, D / 2 - .2);
   scene.add(exitDoor);
@@ -573,6 +573,12 @@ function updateCamera(dt) {
   );
   const desired = target.clone().add(off);
   camera.position.lerp(desired, 1 - Math.pow(0.001, dt));
+  if (inside) {
+    const s = interiors[inside];
+    camera.position.x = Math.max(-s.W / 2 + .8, Math.min(s.W / 2 - .8, camera.position.x));
+    camera.position.z = Math.max(-s.D / 2 + .8, Math.min(s.D / 2 - .8, camera.position.z));
+    camera.position.y = Math.min(camera.position.y, 3.7);
+  }
   camera.lookAt(target);
 }
 
@@ -819,14 +825,14 @@ function renderPanel(key) {
   for (const g of trade.buy) {
     const stock = Math.floor(b.stock[g] || 0), p = +(s.market[g].price * 1.18).toFixed(1);
     rows.push(`<div class="n">${GOODS_AR[g]} <span class="tag local">محلي</span></div><div class="mono">${p} د.ك</div>
-      <div class="qty"><button data-act="buy" data-g="${g}" data-q="1" ${stock < 1 ? 'disabled' : ''}>شراء ١</button>
+      <div class="qty"><button data-act="buy" data-g="${g}" data-q="1" ${stock < 1 ? 'disabled' : ''}>شراء 1</button>
       <button data-act="buy" data-g="${g}" data-q="5" ${stock < 5 ? 'disabled' : ''}>٥</button>
       <span class="muted">${stock}</span></div>`);
   }
   for (const g of trade.sell) {
     const mine = Math.floor((s.inventory[g] || 0)), p = +(s.market[g].price * .86).toFixed(1);
     rows.push(`<div class="n">بيع ${GOODS_AR[g]} ${mine ? '' : '<span class="muted">(مش معاك)</span>'}</div><div class="mono">${p} د.ك</div>
-      <div class="qty"><button data-act="sell" data-g="${g}" data-q="1" ${mine < 1 ? 'disabled' : ''}>بيع ١</button>
+      <div class="qty"><button data-act="sell" data-g="${g}" data-q="1" ${mine < 1 ? 'disabled' : ''}>بيع 1</button>
       <button data-act="sell" data-g="${g}" data-q="5" ${mine < 5 ? 'disabled' : ''}>٥</button>
       <span class="muted">${mine}</span></div>`);
   }
