@@ -714,14 +714,17 @@ function interact() {
   if (t.type === 'station') { openBuildingPanel(t.key); return; }
   if (t.type === 'building') { openBuildingPanel(t.key); }
 }
+let camDistSaved = 10.5;
 function enterInterior(key) {
   inside = key; activeScene = interiors[key].scene;
-  player.position.set(0, 0, interiors[key].D / 2 - 1.4);
-  camYaw = 0;
+  player.position.set(0, 0, interiors[key].D / 2 - 1.6);
+  camDistSaved = camDist; camDist = 4.4;
+  camYaw = Math.PI; camPitch = .28;
 }
 function exitInterior() {
   const key = inside;
   inside = null; activeScene = world;
+  camDist = camDistSaved; camPitch = .40;
   const m = buildingMeshes[key];
   player.position.set(m.door.x, 0, m.door.z + 1.6);
   camYaw = Math.PI;
