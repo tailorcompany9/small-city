@@ -459,7 +459,7 @@ function makeInterior(key) {
 
   const props = new THREE.Group(); scene.add(props);
   if (key === 'shop') {
-    props.add(box(7, 1.1, 1.4, woodMat, 0, .55, 1.2));
+    props.add(box(7, 1.1, 1.4, woodMat, 0, .55, .2));
     for (let i = 0; i < 3; i++) {
       const shelf = box(6.4, .16, .9, woodMat, 0, 1.4 + i * 1.05, -3.4); props.add(shelf);
       for (let k = 0; k < 7; k++) {
@@ -500,9 +500,9 @@ function makeInterior(key) {
   }
   // station marker
   const station = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .06, 24), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .35 }));
-  station.position.set(0, .05, 0); scene.add(station);
+  station.position.set(0, .05, 2.6); scene.add(station);
   props.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { scene, exit: { x: 0, z: D / 2 - 1.6 }, station: { x: 0, z: 0 }, W, D };
+  return { scene, exit: { x: 0, z: D / 2 - 1.2 }, station: { x: 0, z: 2.6 }, W, D };
 }
 ENTERABLE.forEach(k => { interiors[k] = makeInterior(k); });
 
@@ -716,7 +716,7 @@ function interact() {
 }
 function enterInterior(key) {
   inside = key; activeScene = interiors[key].scene;
-  player.position.set(0, 0, interiors[key].D / 2 - 2.4);
+  player.position.set(0, 0, interiors[key].D / 2 - 1.4);
   camYaw = 0;
 }
 function exitInterior() {
