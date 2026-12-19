@@ -61,7 +61,7 @@ button{font-family:inherit;cursor:pointer}
 .tag.local{background:rgba(80,160,110,.18);color:#9fe0b8}
 .tag.imp{background:rgba(200,120,60,.2);color:#f2bd8b}
 .qty{display:flex;align-items:center;gap:8px}
-.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--stroke);background:rgba(255,255,255,.07);color:#fff;font-size:16px}
+.qty button{min-width:34px;width:auto;padding:0 9px;height:30px;border-radius:8px;border:1px solid var(--stroke);background:rgba(255,255,255,.07);color:#fff;font-size:16px}
 .qty span{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
 .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13.5px}
 .btn.buy{background:#2f6b4f;color:#eafff2}

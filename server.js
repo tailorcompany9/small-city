@@ -52,7 +52,7 @@ const IMPORT_MARKUP = 1.45;      // palace sells imports above market
 const IMPORT_LEAD_SEC = 90;      // caravan travel time
 
 // villager appetite per game hour (units)
-const APPETITE = { bread: 26, vegetables: 16, fruit: 10, milk: 12, eggs: 14, meat: 7, clothes: 1.6, tools: 0.6 };
+const APPETITE = { bread: 11, vegetables: 6, fruit: 4, milk: 5, eggs: 6, meat: 3, clothes: 0.5, tools: 0.3 };
 const RETAIL = 1.18, WHOLESALE = 0.86;
 const CLOCK_MIN_PER_SEC = 2;     // 1 real second = 2 game minutes (a day = 12 real minutes)
 const TICK_MS = 3000;
